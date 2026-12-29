@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="overflow-x-clip max-w-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>عالم سارة (مراتي) — من زيزو</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'], tajawal: ['Tajawal', 'sans-serif'] },
+          colors: {
+            burgundy: '#4A1224', roseDeep: '#7A1C3A', roseSoft: '#C96A86',
+            cream: '#FDF8F5', creamCard: '#FFFDFB', gold: '#D4A857', goldLight: '#F3E3BE',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background: radial-gradient(circle at top, #fff6f2 0%, #fdf8f5 48%, #f6eae5 100%);
+      color: #3a1420;
+    }
+    .glass-card {
+      background: rgba(255, 253, 251, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 168, 87, 0.28);
+      max-width: 100%;
+    }
+
+    /* ظهور تدريجي لبلوك النهاية عند الوصول لأسفل الصفحة */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(22px) scale(0.985);
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .next-arrow {
+      transition: transform 0.25s ease;
+    }
+    .next-cta:hover .next-arrow {
+      transform: translateX(-5px);
+    }
+
+    /* نزول السطور واحد ورا التاني في صفحة الرسالة */
+    .letter-line {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .letter-line.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* حركة الزرار الهربان في صفحة 2027 */
+    #halal-btn {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* طبقة الخلفية الثابتة — بدون حركة يمين وشمال وورا الفيديوهات والكروت */
+    #love-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .love-item {
+      position: absolute;
+      white-space: nowrap;
+      user-select: none;
+      font-weight: 800;
+      color: rgba(122, 28, 58, 0.12);
+      text-shadow: 0 1px 10px rgba(212, 168, 87, 0.1);
+      transform: translate(-50%, -50%);
+    }
+    .love-item.heart {
+      color: rgba(201, 106, 134, 0.2);
+    }
+    .love-item.date-tag {
+      color: rgba(74, 18, 36, 0.16);
+      letter-spacing: 0.04em;
+    }
+
+    video, audio, img {
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-dvh w-full relative overflow-x-clip">
+  <div id="love-bg" aria-hidden="true"></div>
+
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[calc(100%-1.5rem)] rounded-2xl bg-burgundy text-cream px-3.5 py-3 shadow-2xl border border-gold/50 text-xs sm:text-sm font-medium flex items-center justify-between gap-3">
+    <span id="toast-text" class="min-w-0 break-words"></span>
+    <button type="button" id="toast-close" class="shrink-0 text-goldLight hover:text-white text-xs px-2 py-1 rounded-lg">إغلاق</button>
+  </div>
+
+  <section id="login-screen" class="relative z-10 min-h-dvh w-full flex items-center justify-center px-3 sm:px-4 py-8">
+    <div class="w-full max-w-md glass-card rounded-3xl shadow-2xl p-5 sm:p-8 border border-gold/35">
+      <div class="text-center mb-6">
+        <p class="text-xs tracking-wide uppercase text-roseDeep font-semibold mb-1">دعوة خاصة جدًا</p>
+        <h1 class="text-xl sm:text-3xl font-extrabold text-burgundy">عالم سارة (مراتي)</h1>
+        <p class="text-sm text-burgundy/75 mt-2">هدية صغيرة من <span class="font-bold text-roseDeep">زيزو</span>.</p>
+      </div>
+
+      <form id="login-form" class="space-y-4" novalidate>
+        <div>
+          <label for="username-input" class="block text-sm font-bold text-burgundy mb-1.5">اسم المستخدم</label>
+          <input id="username-input" type="text" autocomplete="username" placeholder="اكتبي اسم المستخدم" class="w-full min-w-0 rounded-2xl border border-roseDeep/25 bg-white/90 px-4 py-3 text-sm text-burgundy focus:outline-none focus:ring-2 focus:ring-gold" required />
+          <div id="username-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2 mt-1.5"></div>
+        </div>
+
+        <div>
+          <label for="password-input" class="block text-sm font-bold text-burgundy mb-1.5">كلمة المرور</label>
+          <div class="relative">
+            <input id="password-input" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full min-w-0 rounded-2xl border border-roseDeep/25 bg-white/90 px-4 py-3 pl-14 text-sm text-burgundy focus:outline-none focus:ring-2 focus:ring-gold" required />
+            <button type="button" id="toggle-password" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-roseDeep px-2 py-1 rounded-lg">إظهار</button>
+          </div>
+          <div id="password-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2 mt-1.5"></div>
+        </div>
+
+        <button type="submit" class="w-full rounded-2xl bg-gradient-to-l from-burgundy via-roseDeep to-burgundy text-cream font-bold py-3.5 shadow-lg hover:brightness-105 transition">
+          افتحي عالمنا ♥
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <main id="app-screen" class="relative z-10 hidden w-full overflow-x-clip pb-16">
+    <header class="sticky top-0 z-30 glass-card border-b border-gold/30 w-full">
+      <div class="max-w-3xl w-full mx-auto px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
+        <h1 id="header-title" class="text-sm sm:text-lg font-extrabold text-burgundy truncate">أهلاً يا مراتي ♥</h1>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="back-to-memories-btn" class="hidden rounded-xl border border-gold/50 bg-cream text-burgundy text-xs font-bold px-3 py-2 hover:bg-goldLight/40 transition">
+            ← الذكريات
+          </button>
+          <button type="button" id="logout-btn" class="rounded-xl border border-roseDeep/25 bg-white/80 text-burgundy text-xs font-bold px-3 py-2">خروج</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- الصفحة الأولى: الذكريات -->
+    <section id="memories-view" class="max-w-3xl w-full mx-auto px-3 sm:px-4 pt-5 sm:pt-7 space-y-8">
+      <div id="memories-list" class="space-y-5 sm:space-y-6 w-full min-w-0"></div>
+
+      <div id="outro-trigger" class="reveal-on-scroll glass-card rounded-3xl border border-gold/45 shadow-xl p-6 sm:p-8 text-center space-y-4">
+        <p class="text-xs font-bold tracking-wide text-roseDeep">نهاية الذكريات… وبداية فصل جديد</p>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-burgundy">جاهزة تكملي؟</h2>
+        <p class="text-sm text-burgundy/75 max-w-md mx-auto leading-relaxed">
+          في حاجة كمان مستنياكي في الصفحة اللي بعدها يا مراتي.
+        </p>
+        <div class="pt-1">
+          <button type="button" id="go-next-page-btn" class="next-cta inline-flex items-center justify-center gap-3 rounded-2xl bg-gradient-to-l from-burgundy via-roseDeep to-burgundy text-cream font-extrabold text-sm sm:text-base px-6 py-3.5 shadow-lg border border-gold/40 hover:brightness-105 transition">
+            <span>نكمل سوا</span>
+            <span class="next-arrow text-goldLight text-lg leading-none" aria-hidden="true">←</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- الصفحة التانية: الرسالة -->
+    <section id="next-page-view" class="hidden max-w-3xl w-full mx-auto px-3 sm:px-4 pt-6 sm:pt-8">
+      <div class="glass-card rounded-3xl border border-gold/40 shadow-xl p-6 sm:p-8 space-y-5">
+        <div class="flex items-center justify-between gap-3 border-b border-gold/25 pb-4">
+          <div>
+            <p class="text-xs font-bold text-roseDeep">الصفحة اللي بعدها</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-burgundy mt-0.5">رسالة ليكي يا مراتي ♥</h2>
+          </div>
+          <button type="button" id="next-page-back-btn" class="shrink-0 rounded-xl border border-roseDeep/25 bg-white/85 text-burgundy text-xs font-bold px-3.5 py-2 hover:bg-cream transition">
+            رجوع للذكريات
+          </button>
+        </div>
+
+        <div id="next-page-content" dir="rtl" class="text-right rounded-2xl bg-cream/90 border border-gold/30 p-5 sm:p-6 space-y-3.5 text-burgundy/90 leading-loose text-sm sm:text-base">
+          <p class="letter-line text-xs font-bold tracking-wider text-roseDeep">1/1/2027 • دايمًا سوا</p>
+          <h3 class="letter-line text-lg sm:text-xl font-extrabold text-burgundy">إلى سارة… مراتي ونور عيني ♥</h3>
+          <p class="letter-line">أول حاجة أنا بحبك أوي يا سارة،</p>
+          <p class="letter-line">كنتي الشخصية اللي بتمناها وبقيتي معايا.</p>
+          <p class="letter-line">عمري ما هنسى أي لحظة حلوة معاكي،</p>
+          <p class="letter-line">وحتى اللحظات الوحشة بكون فاكرها،</p>
+          <p class="letter-line">بس الحلو بتاعك أحلى من أي وحش،</p>
+          <p class="letter-line">لأنك مفيش فيكي وحش أبدًا يا نور عيني.</p>
+          <p class="letter-line">عارف إني مقصر في حاجات كتير،</p>
+          <p class="letter-line">بس كل ده بيتعوض وهيتعوض.</p>
+          <p class="letter-line">لسه بحبك زي ما إنتي، وبتمنى تكوني بتحبيني زي ما بحبك؛</p>
+          <p class="letter-line">إنتي في عيني وهتفضلي في عيني،</p>
+          <p class="letter-line">مفيش حد يملى عيني زيك ولا يقدر ياخد مكانك.</p>
+          <p class="letter-line">مهما ضاق بينا الحال أو زعلنا من بعض، مكانك زي ما هو.</p>
+          <p class="letter-line">بتمنى كتر المشاكل ما تأثرش على علاقتنا، وبتمنى نفضل سوا…</p>
+          <p class="letter-line">وحبيت أقولك إني بحبك أوي.</p>
+          <p class="letter-line font-bold text-burgundy pt-2">دايمًا ليكي… زيزو ♥</p>
+
+          <!-- الزرارين اللي بينقلوا لنفس الصفحة التالتة -->
+          <div class="letter-line pt-5 border-t border-gold/25 flex flex-wrap items-center justify-center gap-3">
+            <button type="button" id="go-2027-btn" class="next-cta inline-flex items-center justify-center gap-3 rounded-2xl bg-gradient-to-l from-burgundy via-roseDeep to-burgundy text-cream font-extrabold text-sm sm:text-base px-6 py-3.5 shadow-lg border border-gold/40 hover:brightness-105 transition">
+              <span>جاهزة ندخل 2027 سوا؟ ♥</span>
+              <span class="next-arrow text-goldLight text-lg leading-none" aria-hidden="true">←</span>
+            </button>
+
+            <button type="button" id="go-2027-blue-btn" class="next-cta inline-flex items-center justify-center gap-3 rounded-2xl bg-gradient-to-l from-blue-900 via-blue-700 to-blue-600 text-white font-extrabold text-sm sm:text-base px-6 py-3.5 shadow-lg border border-blue-300/40 hover:brightness-105 transition">
+              <span>نكمل سوا برضوا بس باللون الازرق منا مش هسيبك من إيدي</span>
+              <span class="next-arrow text-blue-100 text-lg leading-none" aria-hidden="true">←</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- الصفحة التالتة: لحظة قبل ما ندخل السنة الجديدة عاوز حضن -->
+    <section id="page-2027-view" class="hidden max-w-3xl w-full mx-auto px-3 sm:px-4 pt-6 sm:pt-8">
+      <div class="glass-card rounded-3xl border border-gold/40 shadow-xl p-6 sm:p-10 space-y-8 text-center">
+        <div class="flex justify-start">
+          <button type="button" id="back-to-letter-btn" class="rounded-xl border border-roseDeep/25 bg-white/85 text-burgundy text-xs font-bold px-3.5 py-2 hover:bg-cream transition">
+            رجوع للرسالة
+          </button>
+        </div>
+
+        <h2 id="page-2027-heading" class="text-2xl sm:text-3xl font-extrabold text-burgundy">
+          لحظة قبل ما ندخل السنة الجديدة عاوز حضن
+        </h2>
+
+        <div id="page-2027-actions" class="relative min-h-[160px] flex flex-wrap items-center justify-center gap-4 px-2 py-6">
+          <button type="button" id="halal-btn" class="rounded-2xl bg-white text-burgundy font-extrabold text-sm sm:text-base px-7 py-3.5 shadow-md border border-roseDeep/30 hover:bg-cream transition">
+            نكمل في الحلال
+          </button>
+
+          <button type="button" id="hug-btn" class="hidden rounded-2xl bg-gradient-to-l from-burgundy via-roseDeep to-burgundy text-cream font-extrabold text-sm sm:text-base px-7 py-3.5 shadow-lg border border-gold/40 hover:brightness-105 transition">
+            هاتي حضن ♥
+          </button>
+        </div>
+
+        <div id="kiss-gate-box" class="hidden space-y-5 py-4">
+          <p class="text-xl sm:text-2xl font-extrabold text-burgundy">
+            منا مش هعديكي غير لما آخد بوسة
+          </p>
+          <div>
+            <button type="button" id="take-kiss-btn" class="rounded-2xl bg-gradient-to-l from-burgundy via-roseDeep to-burgundy text-cream font-extrabold text-sm sm:text-base px-8 py-3.5 shadow-lg border border-gold/40 hover:brightness-105 transition">
+              خذ بوسه
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- الصفحة الرابعة: بعد البوسة + رسالة واتساب -->
+    <section id="page-kiss-view" class="hidden max-w-3xl w-full mx-auto px-3 sm:px-4 pt-6 sm:pt-8">
+      <div class="glass-card rounded-3xl border border-gold/40 shadow-xl p-6 sm:p-10 space-y-6 text-center">
+        <div class="flex justify-start">
+          <button type="button" id="back-from-kiss-btn" class="rounded-xl border border-roseDeep/25 bg-white/85 text-burgundy text-xs font-bold px-3.5 py-2 hover:bg-cream transition">
+            رجوع
+          </button>
+        </div>
+
+        <div id="kiss-step-1" class="space-y-6">
+          <h2 class="text-xl sm:text-3xl font-extrabold text-burgundy leading-relaxed">
+            خلاص كده أخدت اللي أنا عاوزها البوسة وبقيت طاير ومحدش قدي
+          </h2>
+          <div>
+            <button type="button" id="kiss-continue-btn" class="rounded-2xl bg-gradient-to-l from-burgundy via-roseDeep to-burgundy text-cream font-extrabold text-sm sm:text-base px-8 py-3.5 shadow-lg border border-gold/40 hover:brightness-105 transition">
+              نكمل
+            </button>
+          </div>
+        </div>
+
+        <div id="kiss-step-2" class="hidden space-y-5 max-w-lg mx-auto">
+          <h2 class="text-lg sm:text-2xl font-extrabold text-burgundy leading-relaxed">
+            إنتي مستنية حاجة ولا إيه منا قولتلك أخدت اللي أنا عاوزه مستني إيه
+          </h2>
+
+          <form id="whatsapp-reply-form" class="space-y-3.5 text-right">
+            <textarea
+              id="sara-reply-input"
+              rows="4"
+              placeholder="اكتبي رسالتك لزيزو هنا..."
+              class="w-full rounded-2xl border border-roseDeep/25 bg-white/95 px-4 py-3 text-sm sm:text-base text-burgundy focus:outline-none focus:ring-2 focus:ring-gold"
+              required
+            ></textarea>
+            <div id="sara-reply-error" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></div>
+            <button type="submit" class="w-full rounded-2xl bg-gradient-to-l from-burgundy via-roseDeep to-burgundy text-cream font-extrabold text-sm sm:text-base py-3.5 shadow-lg border border-gold/40 hover:brightness-105 transition">
+              إرسال
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const AUTH_CONFIG = { username: 'نوري', password: '19/9/2026', sessionKey: 'sara_gift_authed_v1' };
+    const WHATSAPP_PHONE = '201141163708';
+    const MEMORIES_DATA = [
+      {
+        id: 'watching-1-5',
+        date: '1 / 5',
+        badge: 'من بعيد',
+        icon: '👀',
+        image: 'images/watching-1-5.jpg',
+        imageAlt: 'بداية المراقبة',
+        title: 'بداية المراقبة',
+        shortNote: 'كنت بَراقب من بعيد في الخفى، عشان صراحة إنتِ كان شكلك موت.',
+        audio: 'audio/WhatsApp Audio 2026-12-28 at 1.23.19 PM.mp4',
+        interactiveDrop: true
+      },
+      {
+        id: 'birthday-8-6',
+        date: '8 / 6',
+        badge: 'عيد ميلادي',
+        icon: '🎂',
+        title: 'أحلى هدية جاتلي في شهر 6',
+        shortNote: 'جالي هدايا كتير في عيد ميلادي، بس إنتي كنتي أحسن وأغلى هدية في الشهر كله.',
+        video: 'Videos/memory-19-9.mp4',
+        audio: 'audio/birthday-8-6.mp3'
+      },
+      {
+        id: 'it-day-26-6',
+        date: '26 / 6',
+        badge: 'يوم الـ IT',
+        icon: '💻',
+        image: 'images/it-day-26-6.jpg',
+        imageAlt: 'أول يوم نبقى قريبين فيه جنب بعض',
+        title: 'أول يوم نبقى قريبين فيه جنب بعض',
+        shortNote: 'روحت للـ IT يوقف يوزراتك عشان تاخدي يوزراتي، ومن هنا فتحنا باب الكلام بينا.',
+        audio: 'audio/it-day-26-6.mp3',
+        interactiveDrop: true
+      },
+      {
+        id: 'first-talk-30-7',
+        date: '30 / 7',
+        badge: 'بداية الكلام',
+        icon: '💬',
+        image: 'images/first-talk-30-7.jpg',
+        imageAlt: 'أول كلام ما بينا',
+        title: 'أول كلام ما بينا',
+        shortNote: 'يوم مميز بعد ما رحتي فرح صاحبتك، ومن اليوم ده والكلام بينا بقى له طعم تاني.',
+        audio: 'audio/first-talk-30-7.mp3',
+        interactiveDrop: true
+      },
+      {
+        id: 'confession-19-9',
+        date: '19 / 9 / 2026',
+        badge: 'الاعتراف',
+        icon: '🌹',
+        image: 'images/confession-19-9.jpg',
+        imageAlt: 'اليوم اللي اعترفت لك فيه بحبي',
+        title: 'اليوم اللي اعترفت لك فيه بحبي',
+        shortNote: 'التاريخ اللي قلت لك فيه الحقيقة من غير لف ولا دوران، وبقت حكايتنا رسمي.',
+        audio: 'audio/confession-19-9.mp3',
+        extraAudiosHeading: 'فاكرة اليوم ده؟',
+        extraAudiosNote: 'ريكوردين كنت بعتهملك وقت ما اليوم ده جه — مجرد تذكير باللحظة.',
+        extraAudios: [
+          {
+            id: 'confession-part-1',
+            label: 'ريكورد الاعتراف — الجزء الأول',
+            src: 'audio/confession-19-9-part1.mp3'
+          },
+          {
+            id: 'confession-part-2',
+            label: 'ريكورد الاعتراف — الجزء الثاني',
+            src: 'audio/confession-19-9-part2.mp3'
+          }
+        ],
+        interactiveDrop: true
+      },
+      {
+        id: 'first-date-8-10',
+        date: '8 / 10',
+        badge: 'أول خروجة',
+        icon: '☕',
+        image: 'images/first-date-8-10.jpg',
+        imageAlt: 'أول خروجة ما بينا',
+        title: 'أول خروجة ما بينا',
+        shortNote: 'أول مرة نخرج سوا وتتحول الذكريات من شاشات وكلام لخطوات حقيقية.',
+        audio: 'audio/first-date-8-10.mp3',
+        interactiveDrop: true
+      },
+      {
+        id: 'outing-7-12',
+        date: '7 / 12',
+        badge: 'خروجة ديسمبر',
+        icon: '🥂',
+        image: 'images/outing-7-12.jpg',
+        imageAlt: 'خروجة ختام السنة وإحنا سوا',
+        title: 'خروجة ختام السنة وإحنا سوا',
+        shortNote: 'لحظة دافية قفلنا بيها السنة على ضحكة وذكريات ما تتنسيش.',
+        audio: 'audio/outing-7-12.mp3',
+        interactiveDrop: true
+      }
+    ];
+
+    function initLoveBackground() {
+      const container = document.getElementById('love-bg');
+      if (!container || container.childElementCount > 0) return;
+
+      const isMobile = window.innerWidth < 640;
+      const items = [
+        { text: 'سارة', kind: 'word' },
+        { text: '♥', kind: 'heart' },
+        { text: '19/9', kind: 'date-tag' },
+        { text: 'زيزو', kind: 'word' },
+        { text: '♡', kind: 'heart' },
+        { text: '26/6', kind: 'date-tag' },
+        { text: 'مراتي', kind: 'word' },
+        { text: '❤', kind: 'heart' },
+        { text: 'سوسو', kind: 'word' },
+        { text: 'حمو', kind: 'word' },
+        { text: '💗', kind: 'heart' },
+        { text: 'زيدان', kind: 'word' },
+        { text: 'حنبوظة', kind: 'word' },
+        { text: '♥', kind: 'heart' },
+        { text: '19/9', kind: 'date-tag' },
+        { text: '26/6', kind: 'date-tag' },
+      ];
+
+      const cols = isMobile ? 3 : 5;
+      const rows = isMobile ? 6 : 5;
+      const total = cols * rows;
+
+      for (let i = 0; i < total; i++) {
+        const entry = items[i % items.length];
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+
+        const el = document.createElement('span');
+        el.className = `love-item ${entry.kind}`;
+        el.textContent = entry.text;
+
+        const leftPct = ((col + 0.5) / cols) * 100;
+        const topPct = ((row + 0.5) / rows) * 100;
+        const fontSize = entry.kind === 'heart'
+          ? (isMobile ? 16 : 22)
+          : (isMobile ? 12 : 16);
+
+        el.style.left = `${leftPct.toFixed(1)}%`;
+        el.style.top = `${topPct.toFixed(1)}%`;
+        el.style.fontSize = `${fontSize}px`;
+        container.appendChild(el);
+      }
+    }
+
+    initLoveBackground();
+
+    let userAttempts = 0;
+    let outroObserver = null;
+    let letterTimers = [];
+    let halalDodgeCount = 0;
+    let hugIsKiss = false;
+
+    const loginScreen = document.getElementById('login-screen');
+    const appScreen = document.getElementById('app-screen');
+    const loginForm = document.getElementById('login-form');
+    const usernameInput = document.getElementById('username-input');
+    const passwordInput = document.getElementById('password-input');
+    const usernameError = document.getElementById('username-error');
+    const passwordError = document.getElementById('password-error');
+    const togglePasswordBtn = document.getElementById('toggle-password');
+    const logoutBtn = document.getElementById('logout-btn');
+    const headerTitle = document.getElementById('header-title');
+    const backToMemoriesBtn = document.getElementById('back-to-memories-btn');
+    const memoriesView = document.getElementById('memories-view');
+    const nextPageView = document.getElementById('next-page-view');
+    const page2027View = document.getElementById('page-2027-view');
+    const pageKissView = document.getElementById('page-kiss-view');
+    const outroTrigger = document.getElementById('outro-trigger');
+    const goNextPageBtn = document.getElementById('go-next-page-btn');
+    const nextPageBackBtn = document.getElementById('next-page-back-btn');
+    const go2027Btn = document.getElementById('go-2027-btn');
+    const go2027BlueBtn = document.getElementById('go-2027-blue-btn');
+    const backToLetterBtn = document.getElementById('back-to-letter-btn');
+    const page2027Heading = document.getElementById('page-2027-heading');
+    const page2027Actions = document.getElementById('page-2027-actions');
+    const kissGateBox = document.getElementById('kiss-gate-box');
+    const hugBtn = document.getElementById('hug-btn');
+    const halalBtn = document.getElementById('halal-btn');
+    const takeKissBtn = document.getElementById('take-kiss-btn');
+    const backFromKissBtn = document.getElementById('back-from-kiss-btn');
+    const kissStep1 = document.getElementById('kiss-step-1');
+    const kissStep2 = document.getElementById('kiss-step-2');
+    const kissContinueBtn = document.getElementById('kiss-continue-btn');
+    const whatsappReplyForm = document.getElementById('whatsapp-reply-form');
+    const saraReplyInput = document.getElementById('sara-reply-input');
+    const saraReplyError = document.getElementById('sara-reply-error');
+    const memoriesList = document.getElementById('memories-list');
+    const toastBox = document.getElementById('toast-box');
+    const toastText = document.getElementById('toast-text');
+    const toastClose = document.getElementById('toast-close');
+
+    function showToast(msg) {
+      toastText.textContent = msg;
+      toastBox.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastBox.classList.add('hidden'), 3500);
+    }
+    toastClose.addEventListener('click', () => toastBox.classList.add('hidden'));
+
+    function stopAllMedia(exceptEl = null) {
+      document.querySelectorAll('audio, video').forEach((media) => {
+        if (media !== exceptEl && !media.paused) {
+          media.pause();
+        }
+      });
+    }
+
+    function clearLetterTimers() {
+      letterTimers.forEach((id) => clearTimeout(id));
+      letterTimers = [];
+    }
+
+    function animateLetterLines(stepMs = 1000) {
+      clearLetterTimers();
+      const lines = document.querySelectorAll('#next-page-content .letter-line');
+      lines.forEach((el) => el.classList.remove('is-shown'));
+
+      lines.forEach((el, idx) => {
+        const t = setTimeout(() => {
+          el.classList.add('is-shown');
+        }, idx * stepMs);
+        letterTimers.push(t);
+      });
+    }
+
+    function reset2027Trick() {
+      halalDodgeCount = 0;
+      hugIsKiss = false;
+      hugBtn.textContent = 'هاتي حضن ♥';
+      hugBtn.classList.add('hidden');
+      halalBtn.style.transform = 'translate(0px, 0px)';
+      page2027Heading.classList.remove('hidden');
+      page2027Actions.classList.remove('hidden');
+      kissGateBox.classList.add('hidden');
+    }
+
+    function resetKissPage() {
+      kissStep1.classList.remove('hidden');
+      kissStep2.classList.add('hidden');
+      saraReplyInput.value = '';
+      saraReplyError.classList.add('hidden');
+      saraReplyError.textContent = '';
+    }
+
+    function normalizeAuthValue(val) {
+      return (val || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function setFieldFeedback(inputEl, feedbackEl, message, hintText = '') {
+      if (!message) {
+        feedbackEl.textContent = '';
+        feedbackEl.classList.add('hidden');
+        inputEl.classList.remove('border-red-500', 'ring-2', 'ring-red-200');
+        return;
+      }
+      feedbackEl.innerHTML = hintText
+        ? `${message} <span class="block text-[11px] text-roseDeep mt-0.5">${hintText}</span>`
+        : message;
+      feedbackEl.classList.remove('hidden');
+      inputEl.classList.add('border-red-500', 'ring-2', 'ring-red-200');
+    }
+
+    function setupOutroReveal() {
+      if (!outroTrigger) return;
+      if (outroObserver) outroObserver.disconnect();
+      outroTrigger.classList.remove('is-visible');
+
+      if (!('IntersectionObserver' in window)) {
+        outroTrigger.classList.add('is-visible');
+        return;
+      }
+
+      outroObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            outroObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.25 });
+
+      outroObserver.observe(outroTrigger);
+    }
+
+    function setActiveView(viewName) {
+      stopAllMedia();
+      memoriesView.classList.toggle('hidden', viewName !== 'memories');
+      nextPageView.classList.toggle('hidden', viewName !== 'next');
+      page2027View.classList.toggle('hidden', viewName !== '2027');
+      pageKissView.classList.toggle('hidden', viewName !== 'kiss');
+      backToMemoriesBtn.classList.toggle('hidden', viewName === 'memories');
+
+      if (viewName === 'memories') {
+        headerTitle.textContent = 'أهلاً يا مراتي ♥';
+        clearLetterTimers();
+        setupOutroReveal();
+      } else if (viewName === 'next') {
+        headerTitle.textContent = 'الفصل اللي بعده ♥';
+        animateLetterLines(1000);
+      } else if (viewName === '2027') {
+        headerTitle.textContent = '2027 سوا ♥';
+        clearLetterTimers();
+        reset2027Trick();
+      } else if (viewName === 'kiss') {
+        headerTitle.textContent = '2027 سوا ♥';
+        clearLetterTimers();
+        resetKissPage();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderMemories() {
+      memoriesList.innerHTML = MEMORIES_DATA.map((m) => {
+        const videoBlock = m.video ? `
+          <div class="pt-2 space-y-2 relative z-10 min-w-0">
+            <div class="relative rounded-2xl overflow-hidden bg-burgundy/95 border border-gold/30 max-w-full">
+              <video controls playsinline preload="metadata" data-mem-vid="${m.id}" class="relative z-10 block w-full max-w-full h-auto object-contain bg-black/90">
+                <source src="${encodeURI(m.video)}" type="video/mp4" />
+              </video>
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-burgundy/95 via-burgundy/80 to-transparent text-cream p-3.5 sm:p-4 pt-10">
+                <div class="text-xs font-bold text-goldLight">${m.icon} ${m.date} • ${m.badge}</div>
+                <h4 class="text-sm sm:text-lg font-extrabold mt-0.5 break-words">${m.title}</h4>
+              </div>
+              <div data-vid-missing="${m.id}" class="hidden p-4 text-center text-xs bg-burgundy/95 text-cream space-y-1">
+                <div class="font-bold">الفيديو مش ظاهر في المسار ده</div>
+                <div class="font-mono text-goldLight break-all" dir="ltr">${m.video}</div>
+                <div class="text-cream/80">تأكد إن اسم الملف جوه فولدر Videos هو memory-19-9.mp4</div>
+              </div>
+            </div>
+          </div>
+        ` : '';
+
+        const audioBlock = m.audio ? `
+          <div data-audio-wrap="${m.id}" class="pt-3 border-t border-gold/25 space-y-1.5 relative z-10 min-w-0">
+            <div class="text-xs font-bold text-roseDeep">🎙️ ريكورد الذكرى</div>
+            <audio controls preload="metadata" data-mem-aud="${m.id}" class="block w-full max-w-full rounded-xl">
+              <source src="${encodeURI(m.audio)}" />
+            </audio>
+            <div data-aud-missing="${m.id}" class="hidden text-[11px] text-burgundy/75 bg-cream/90 border border-gold/30 rounded-xl px-3 py-2 break-words">
+              الملف مش لاقيه في المسار <span class="font-mono text-roseDeep break-all" dir="ltr">${m.audio}</span> — تأكد من الاسم والامتداد جوه فولدر <span class="font-mono" dir="ltr">audio</span>.
+            </div>
+          </div>
+        ` : '';
+
+        const extraAudiosBlock = Array.isArray(m.extraAudios) && m.extraAudios.length ? `
+          <div class="mt-3 pt-3 border-t border-gold/30 rounded-2xl bg-cream/90 p-3 sm:p-3.5 space-y-3 relative z-10 min-w-0">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="text-sm font-extrabold text-burgundy">💌 ${m.extraAudiosHeading || 'فاكرة اليوم ده؟'}</h4>
+              <span class="shrink-0 text-[11px] font-bold text-roseDeep">ريكوردين</span>
+            </div>
+            ${m.extraAudiosNote ? `<p class="text-xs text-burgundy/75 leading-relaxed break-words">${m.extraAudiosNote}</p>` : ''}
+            <div class="space-y-2.5 min-w-0">
+              ${m.extraAudios.map((item) => `
+                <div class="rounded-xl bg-white/85 border border-gold/25 p-2.5 space-y-1.5 min-w-0">
+                  <div class="text-xs font-bold text-burgundy break-words">${item.label}</div>
+                  <audio controls preload="metadata" data-mem-aud="${item.id}" class="block w-full max-w-full rounded-lg">
+                    <source src="${encodeURI(item.src)}" />
+                  </audio>
+                  <div data-aud-missing="${item.id}" class="hidden text-[11px] text-burgundy/75 bg-cream/90 border border-gold/30 rounded-lg px-2.5 py-1.5 break-all">
+                    الملف مش لاقيه في المسار <span class="font-mono text-roseDeep" dir="ltr">${item.src}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : '';
+
+        if (m.interactiveDrop && m.image) {
+          return `
+            <article class="relative z-10 glass-card rounded-3xl overflow-hidden border border-gold/35 shadow-md w-full min-w-0">
+              <div class="relative block w-full overflow-hidden bg-burgundy/95 text-right">
+                <img
+                  src="${encodeURI(m.image)}"
+                  alt="${m.imageAlt || m.title}"
+                  data-mem-img="${m.id}"
+                  class="block w-full max-w-full h-auto object-contain"
+                />
+                <div data-img-missing="${m.id}" class="hidden w-full flex flex-col items-center justify-center gap-2 bg-burgundy/95 text-cream p-6 text-center">
+                  <div class="text-sm font-extrabold">الصورة مش موجودة في المسار ده</div>
+                  <div class="text-xs text-goldLight font-mono break-all" dir="ltr">${m.image}</div>
+                  <div class="text-[11px] text-cream/80">تأكد إن الصورة محفوظة في فولدر images بنفس الاسم ده</div>
+                </div>
+                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-burgundy/95 via-burgundy/80 to-transparent text-cream p-4 sm:p-5 pt-10">
+                  <div class="text-xs font-bold text-goldLight">${m.icon} ${m.date} • ${m.badge}</div>
+                  <h3 class="text-base sm:text-xl font-extrabold mt-0.5 break-words">${m.title}</h3>
+                </div>
+              </div>
+
+              <div class="p-4 sm:p-5 space-y-3 min-w-0">
+                <p class="text-sm text-burgundy/80 leading-relaxed break-words">${m.shortNote}</p>
+                ${audioBlock}
+                ${extraAudiosBlock}
+              </div>
+            </article>
+          `;
+        }
+
+        return `
+          <article class="relative z-10 glass-card rounded-3xl overflow-hidden border border-gold/35 shadow-md w-full min-w-0">
+            <div class="p-4 sm:p-5 space-y-2.5 min-w-0">
+              <div class="text-xs font-bold text-roseDeep">${m.icon} ${m.date} • ${m.badge}</div>
+              <h3 class="text-base sm:text-lg font-extrabold text-burgundy break-words">${m.title}</h3>
+              <p class="text-sm text-burgundy/75 leading-relaxed break-words">${m.shortNote}</p>
+              ${videoBlock}
+              ${audioBlock}
+              ${extraAudiosBlock}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-mem-img]').forEach((img) => {
+        const id = img.getAttribute('data-mem-img');
+        const missingEl = document.querySelector(`[data-img-missing="${id}"]`);
+        const showMissing = () => {
+          if (missingEl) missingEl.classList.remove('hidden');
+        };
+        img.addEventListener('error', showMissing);
+        if (img.complete && img.naturalWidth === 0) showMissing();
+      });
+
+      document.querySelectorAll('[data-mem-vid]').forEach((vid) => {
+        const id = vid.getAttribute('data-mem-vid');
+        const missingEl = document.querySelector(`[data-vid-missing="${id}"]`);
+        const sourceEl = vid.querySelector('source');
+        const showMissing = () => {
+          if (missingEl) missingEl.classList.remove('hidden');
+        };
+        vid.addEventListener('error', showMissing);
+        if (sourceEl) sourceEl.addEventListener('error', showMissing);
+        vid.addEventListener('play', () => stopAllMedia(vid));
+      });
+
+      document.querySelectorAll('[data-mem-aud]').forEach((aud) => {
+        const id = aud.getAttribute('data-mem-aud');
+        const missingEl = document.querySelector(`[data-aud-missing="${id}"]`);
+        const sourceEl = aud.querySelector('source');
+        const showMissing = () => {
+          if (missingEl) missingEl.classList.remove('hidden');
+        };
+        aud.addEventListener('error', showMissing);
+        if (sourceEl) sourceEl.addEventListener('error', showMissing);
+        aud.addEventListener('play', () => stopAllMedia(aud));
+      });
+
+      setupOutroReveal();
+    }
+
+    function setAuthenticated(authed) {
+      if (authed) {
+        sessionStorage.setItem(AUTH_CONFIG.sessionKey, '1');
+        loginScreen.classList.add('hidden');
+        appScreen.classList.remove('hidden');
+        renderMemories();
+        setActiveView('memories');
+      } else {
+        stopAllMedia();
+        clearLetterTimers();
+        sessionStorage.removeItem(AUTH_CONFIG.sessionKey);
+        appScreen.classList.add('hidden');
+        loginScreen.classList.remove('hidden');
+      }
+    }
+
+    goNextPageBtn.addEventListener('click', () => setActiveView('next'));
+    backToMemoriesBtn.addEventListener('click', () => setActiveView('memories'));
+    nextPageBackBtn.addEventListener('click', () => setActiveView('memories'));
+    go2027Btn.addEventListener('click', () => setActiveView('2027'));
+    go2027BlueBtn.addEventListener('click', () => setActiveView('2027'));
+    backToLetterBtn.addEventListener('click', () => setActiveView('next'));
+    backFromKissBtn.addEventListener('click', () => setActiveView('2027'));
+
+    hugBtn.addEventListener('click', () => {
+      setActiveView('kiss');
+    });
+
+    const dodgeOffsets = [
+      'translate(72px, -26px)',
+      'translate(-78px, -34px)',
+      'translate(0px, -58px)',
+    ];
+
+    halalBtn.addEventListener('click', () => {
+      if (halalDodgeCount < 3) {
+        halalBtn.style.transform = dodgeOffsets[halalDodgeCount];
+        halalDodgeCount += 1;
+        if (halalDodgeCount === 2) {
+          hugBtn.classList.remove('hidden');
+        }
+        if (halalDodgeCount === 3) {
+          hugIsKiss = true;
+          hugBtn.textContent = 'هاتي بوسة 😘';
+        }
+        return;
+      }
+      page2027Heading.classList.add('hidden');
+      page2027Actions.classList.add('hidden');
+      kissGateBox.classList.remove('hidden');
+    });
+
+    takeKissBtn.addEventListener('click', () => {
+      setActiveView('kiss');
+    });
+
+    kissContinueBtn.addEventListener('click', () => {
+      kissStep1.classList.add('hidden');
+      kissStep2.classList.remove('hidden');
+      saraReplyInput.focus();
+    });
+
+    whatsappReplyForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = saraReplyInput.value.trim();
+      if (!text) {
+        saraReplyError.textContent = 'اكتبي رسالتك الأول يا مراتي.';
+        saraReplyError.classList.remove('hidden');
+        saraReplyInput.focus();
+        return;
+      }
+      saraReplyError.classList.add('hidden');
+      const phone = WHATSAPP_PHONE.replace(/\D/g, '');
+      const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+      window.location.href = waUrl;
+    });
+
+    togglePasswordBtn.addEventListener('click', () => {
+      const isPass = passwordInput.type === 'password';
+      passwordInput.type = isPass ? 'text' : 'password';
+      togglePasswordBtn.textContent = isPass ? 'إخفاء' : 'إظهار';
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const userVal = normalizeAuthValue(usernameInput.value);
+      const passVal = normalizeAuthValue(passwordInput.value);
+      const isUserOk = userVal === normalizeAuthValue(AUTH_CONFIG.username);
+      const isPassOk = passVal === normalizeAuthValue(AUTH_CONFIG.password);
+
+      if (isUserOk) {
+        userAttempts = 0;
+        setFieldFeedback(usernameInput, usernameError, '');
+      } else {
+        userAttempts += 1;
+        const hint = userAttempts >= 3 ? 'تلميح: يبدأ بحرف (ن).' : '';
+        setFieldFeedback(usernameInput, usernameError, 'اسم المستخدم غلط يا مراتي.', hint);
+      }
+
+      if (isPassOk) {
+        setFieldFeedback(passwordInput, passwordError, '');
+      } else {
+        setFieldFeedback(passwordInput, passwordError, 'كلمة المرور غلط يا مراتي.');
+      }
+
+      if (isUserOk && isPassOk) {
+        setAuthenticated(true);
+        showToast('نورتي عالمك يا مراتي ♥');
+      }
+    });
+
+    logoutBtn.addEventListener('click', () => setAuthenticated(false));
+
+    if (sessionStorage.getItem(AUTH_CONFIG.sessionKey) === '1') {
+      setAuthenticated(true);
+    }
+  </script>
+</body>
+</html>
