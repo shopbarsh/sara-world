@@ -53,7 +53,6 @@
       display: none !important;
     }
 
-    /* Fallback تنسيقات أساسية حتى لو Tailwind CDN لم يُحمّل */
     .glass-card {
       background: rgba(255, 253, 251, 0.94);
       backdrop-filter: blur(12px);
@@ -175,6 +174,11 @@
       box-shadow: 0 8px 20px rgba(74, 18, 36, 0.18);
     }
 
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
     .btn-secondary {
       display: inline-flex;
       align-items: center;
@@ -217,7 +221,6 @@
       margin-top: 6px;
     }
 
-    /* ظهور تدريجي لبلوك النهاية عند الوصول لأسفل الصفحة */
     .reveal-on-scroll {
       opacity: 0;
       transform: translateY(20px) scale(0.985);
@@ -234,7 +237,6 @@
       transform: translateX(-5px);
     }
 
-    /* نزول السطور واحد ورا التاني في صفحة الرسالة */
     .letter-line {
       opacity: 0;
       transform: translateY(14px);
@@ -245,12 +247,10 @@
       transform: translateY(0);
     }
 
-    /* حركة الزرار الهربان في صفحة 2027 */
     #halal-btn {
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* طبقة الخلفية الثابتة */
     #love-bg {
       position: fixed;
       inset: 0;
@@ -336,7 +336,7 @@
           <div id="password-error" class="error-box hidden"></div>
         </div>
 
-        <button type="submit" class="btn-primary" style="width:100%;">
+        <button id="login-submit-btn" type="submit" class="btn-primary" style="width:100%;">
           افتحي عالمنا ♥
         </button>
       </form>
@@ -356,7 +356,6 @@
       </div>
     </header>
 
-    <!-- الصفحة الأولى: الذكريات -->
     <section id="memories-view" class="container-narrow stack-lg">
       <div id="memories-list" class="stack-md"></div>
 
@@ -375,7 +374,6 @@
       </div>
     </section>
 
-    <!-- الصفحة التانية: الرسالة -->
     <section id="next-page-view" class="container-narrow hidden">
       <div class="glass-card stack-md" style="padding:24px 18px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(212,168,87,0.28);padding-bottom:14px;">
@@ -422,7 +420,6 @@
       </div>
     </section>
 
-    <!-- الصفحة التالتة: لحظة قبل ما ندخل السنة الجديدة عاوز حضن -->
     <section id="page-2027-view" class="container-narrow hidden">
       <div class="glass-card stack-lg" style="padding:28px 20px;text-align:center;">
         <div style="display:flex;justify-content:flex-start;">
@@ -458,7 +455,6 @@
       </div>
     </section>
 
-    <!-- الصفحة الرابعة: بعد البوسة + رسالة واتساب -->
     <section id="page-kiss-view" class="container-narrow hidden">
       <div class="glass-card stack-lg" style="padding:28px 20px;text-align:center;">
         <div style="display:flex;justify-content:flex-start;">
@@ -502,8 +498,10 @@
   </main>
 
   <script>
-    const AUTH_CONFIG = { username: 'نوري', password: '19/9/2026', sessionKey: 'sara_gift_authed_v1' };
+    const AUTH_WORKER_URL = 'https://sara-auth.zidanemostafa86.workers.dev';
+    const SESSION_KEY = 'sara_gift_authed_v1';
     const WHATSAPP_PHONE = '201141163708';
+
     const MEMORIES_DATA = [
       {
         id: 'watching-1-5',
@@ -655,7 +653,7 @@
 
     initLoveBackground();
 
-    let userAttempts = 0;
+    let failedAttempts = 0;
     let outroObserver = null;
     let letterTimers = [];
     let halalDodgeCount = 0;
@@ -664,6 +662,7 @@
     const loginScreen = document.getElementById('login-screen');
     const appScreen = document.getElementById('app-screen');
     const loginForm = document.getElementById('login-form');
+    const loginSubmitBtn = document.getElementById('login-submit-btn');
     const usernameInput = document.getElementById('username-input');
     const passwordInput = document.getElementById('password-input');
     const usernameError = document.getElementById('username-error');
@@ -942,7 +941,7 @@
 
     function setAuthenticated(authed) {
       if (authed) {
-        sessionStorage.setItem(AUTH_CONFIG.sessionKey, '1');
+        sessionStorage.setItem(AUTH_WORKER_URL ? SESSION_KEY : SESSION_KEY, '1');
         loginScreen.classList.add('hidden');
         appScreen.classList.remove('hidden');
         renderMemories();
@@ -950,10 +949,20 @@
       } else {
         stopAllMedia();
         clearLetterTimers();
-        sessionStorage.removeItem(AUTH_CONFIG.sessionKey);
+        sessionStorage.removeItem(SESSION_KEY);
         appScreen.classList.add('hidden');
         loginScreen.classList.remove('hidden');
       }
+    }
+
+    async function verifyLoginWithWorker(user, pass) {
+      const res = await fetch(AUTH_WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user, pass })
+      });
+      const data = await res.json();
+      return Boolean(res.ok && data && data.ok);
     }
 
     goNextPageBtn.addEventListener('click', () => setActiveView('next'));
@@ -1016,37 +1025,48 @@
       togglePasswordBtn.textContent = isPass ? 'إخفاء' : 'إظهار';
     });
 
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const userVal = normalizeAuthValue(usernameInput.value);
       const passVal = normalizeAuthValue(passwordInput.value);
-      const isUserOk = userVal === normalizeAuthValue(AUTH_CONFIG.username);
-      const isPassOk = passVal === normalizeAuthValue(AUTH_CONFIG.password);
 
-      if (isUserOk) {
-        userAttempts = 0;
-        setFieldFeedback(usernameInput, usernameError, '');
-      } else {
-        userAttempts += 1;
-        const hint = userAttempts >= 3 ? 'تلميح: يبدأ بحرف (ن).' : '';
-        setFieldFeedback(usernameInput, usernameError, 'اسم المستخدم غلط يا مراتي.', hint);
+      setFieldFeedback(usernameInput, usernameError, '');
+      setFieldFeedback(passwordInput, passwordError, '');
+
+      if (!userVal || !passVal) {
+        if (!userVal) setFieldFeedback(usernameInput, usernameError, 'اكتبي اسم المستخدم الأول.');
+        if (!passVal) setFieldFeedback(passwordInput, passwordError, 'اكتبي كلمة المرور الأول.');
+        return;
       }
 
-      if (isPassOk) {
-        setFieldFeedback(passwordInput, passwordError, '');
-      } else {
-        setFieldFeedback(passwordInput, passwordError, 'كلمة المرور غلط يا مراتي.');
-      }
+      loginSubmitBtn.disabled = true;
+      const prevBtnText = loginSubmitBtn.textContent;
+      loginSubmitBtn.textContent = 'جاري التحقق...';
 
-      if (isUserOk && isPassOk) {
-        setAuthenticated(true);
-        showToast('نورتي عالمك يا مراتي ♥');
+      try {
+        const ok = await verifyLoginWithWorker(userVal, passVal);
+
+        if (ok) {
+          failedAttempts = 0;
+          setAuthenticated(true);
+          showToast('نورتي عالمك يا مراتي ♥');
+        } else {
+          failedAttempts += 1;
+          const hint = failedAttempts >= 3 ? 'تلميح: الاسم يبدأ بحرف (ن).' : '';
+          setFieldFeedback(usernameInput, usernameError, 'تأكدي من البيانات يا مراتي.', hint);
+          setFieldFeedback(passwordInput, passwordError, 'اسم المستخدم أو كلمة المرور غلط.');
+        }
+      } catch (err) {
+        showToast('حصلت مشكلة في الاتصال، جربي تاني.');
+      } finally {
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.textContent = prevBtnText;
       }
     });
 
     logoutBtn.addEventListener('click', () => setAuthenticated(false));
 
-    if (sessionStorage.getItem(AUTH_CONFIG.sessionKey) === '1') {
+    if (sessionStorage.getItem(SESSION_KEY) === '1') {
       setAuthenticated(true);
     }
   </script>
