@@ -348,6 +348,7 @@
       <div class="header-inner">
         <h1 id="header-title" style="font-size:16px;font-weight:800;color:#4A1224;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">أهلاً يا مراتي ♥</h1>
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <button type="button" id="toggle-media-btn" class="btn-secondary">الميديا: شغالة</button>
           <button type="button" id="back-to-memories-btn" class="btn-secondary hidden">
             ← الذكريات
           </button>
@@ -357,6 +358,10 @@
     </header>
 
     <section id="memories-view" class="container-narrow stack-lg">
+      <div class="glass-card" style="padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+        <span style="font-size:13px;font-weight:700;color:#4A1224;">خيار الصور والفيديوهات والريكوردات</span>
+        <button type="button" id="reload-media-btn" class="btn-secondary">إعادة تحميل الميديا</button>
+      </div>
       <div id="memories-list" class="stack-md"></div>
 
       <div id="outro-trigger" class="reveal-on-scroll glass-card" style="padding:28px 20px;text-align:center;">
@@ -498,9 +503,10 @@
   </main>
 
   <script>
-    const AUTH_USER = 'sara';
-    const AUTH_PASS = '1234';
-    const SESSION_KEY = 'sara_gift_authed_v1';
+    const AUTH_USER = 'نوري';
+    const AUTH_PASS = '19/9/2026';
+    const SESSION_KEY = 'sara_gift_authed_v2';
+    const MEDIA_PREF_KEY = 'sara_media_enabled_v1';
     const WHATSAPP_PHONE = '201141163708';
 
     const MEMORIES_DATA = [
@@ -602,6 +608,16 @@
       }
     ];
 
+    function normalizeMediaSrc(src) {
+      if (!src) return '';
+      const clean = String(src).replace(/^\/+/, '');
+      return encodeURI(clean);
+    }
+
+    function isMediaEnabled() {
+      return localStorage.getItem(MEDIA_PREF_KEY) !== '0';
+    }
+
     function initLoveBackground() {
       const container = document.getElementById('love-bg');
       if (!container || container.childElementCount > 0) return;
@@ -669,6 +685,8 @@
     const usernameError = document.getElementById('username-error');
     const passwordError = document.getElementById('password-error');
     const togglePasswordBtn = document.getElementById('toggle-password');
+    const toggleMediaBtn = document.getElementById('toggle-media-btn');
+    const reloadMediaBtn = document.getElementById('reload-media-btn');
     const logoutBtn = document.getElementById('logout-btn');
     const headerTitle = document.getElementById('header-title');
     const backToMemoriesBtn = document.getElementById('back-to-memories-btn');
@@ -699,6 +717,11 @@
     const toastBox = document.getElementById('toast-box');
     const toastText = document.getElementById('toast-text');
     const toastClose = document.getElementById('toast-close');
+
+    function updateMediaButtonLabel() {
+      if (!toggleMediaBtn) return;
+      toggleMediaBtn.textContent = isMediaEnabled() ? 'الميديا: شغالة' : 'الميديا: مخفية';
+    }
 
     function showToast(msg) {
       toastText.textContent = msg;
@@ -755,6 +778,14 @@
 
     function normalizeAuthValue(val) {
       return (val || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function normalizePassValue(val) {
+      return (val || '')
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+        .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776));
     }
 
     function setFieldFeedback(inputEl, feedbackEl, message, hintText = '') {
@@ -821,13 +852,16 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderMemories() {
+    function renderMemories(cacheBust = false) {
+      const showMedia = isMediaEnabled();
+      const bust = cacheBust ? `?v=${Date.now()}` : '';
+
       memoriesList.innerHTML = MEMORIES_DATA.map((m) => {
-        const videoBlock = m.video ? `
+        const videoBlock = (showMedia && m.video) ? `
           <div style="padding-top:8px;min-width:0;">
             <div style="position:relative;border-radius:16px;overflow:hidden;background:#4A1224;border:1px solid rgba(212,168,87,0.35);">
               <video controls playsinline preload="metadata" data-mem-vid="${m.id}" style="display:block;width:100%;height:auto;object-fit:contain;background:#000;">
-                <source src="${encodeURI(m.video)}" type="video/mp4" />
+                <source src="${normalizeMediaSrc(m.video)}${bust}" type="video/mp4" />
               </video>
               <div data-vid-missing="${m.id}" class="hidden" style="padding:16px;text-align:center;font-size:12px;color:#FDF8F5;">
                 <div style="font-weight:700;">الفيديو مش ظاهر في المسار ده</div>
@@ -837,11 +871,11 @@
           </div>
         ` : '';
 
-        const audioBlock = m.audio ? `
+        const audioBlock = (showMedia && m.audio) ? `
           <div style="padding-top:12px;border-top:1px solid rgba(212,168,87,0.28);min-width:0;">
             <div style="font-size:12px;font-weight:700;color:#7A1C3A;margin-bottom:6px;">🎙️ ريكورد الذكرى</div>
             <audio controls preload="metadata" data-mem-aud="${m.id}" style="display:block;width:100%;border-radius:12px;">
-              <source src="${encodeURI(m.audio)}" />
+              <source src="${normalizeMediaSrc(m.audio)}${bust}" />
             </audio>
             <div data-aud-missing="${m.id}" class="hidden error-box">
               الملف مش لاقيه في المسار <span dir="ltr" style="word-break:break-all;">${m.audio}</span>
@@ -849,7 +883,7 @@
           </div>
         ` : '';
 
-        const extraAudiosBlock = Array.isArray(m.extraAudios) && m.extraAudios.length ? `
+        const extraAudiosBlock = (showMedia && Array.isArray(m.extraAudios) && m.extraAudios.length) ? `
           <div class="stack-md" style="margin-top:12px;padding:12px;border-top:1px solid rgba(212,168,87,0.3);border-radius:16px;background:rgba(253,248,245,0.92);">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <h4 style="font-size:14px;font-weight:800;color:#4A1224;margin:0;">💌 ${m.extraAudiosHeading || 'فاكرة اليوم ده؟'}</h4>
@@ -861,7 +895,7 @@
                 <div style="border-radius:12px;background:rgba(255,255,255,0.88);border:1px solid rgba(212,168,87,0.25);padding:10px;">
                   <div style="font-size:12px;font-weight:700;color:#4A1224;margin-bottom:6px;">${item.label}</div>
                   <audio controls preload="metadata" data-mem-aud="${item.id}" style="display:block;width:100%;">
-                    <source src="${encodeURI(item.src)}" />
+                    <source src="${normalizeMediaSrc(item.src)}${bust}" />
                   </audio>
                   <div data-aud-missing="${item.id}" class="hidden error-box">
                     الملف مش لاقيه في المسار <span dir="ltr" style="word-break:break-all;">${item.src}</span>
@@ -875,17 +909,24 @@
         if (m.interactiveDrop && m.image) {
           return `
             <article class="glass-card" style="overflow:hidden;">
-              <div style="position:relative;background:#4A1224;">
-                <img src="${encodeURI(m.image)}" alt="${m.imageAlt || m.title}" data-mem-img="${m.id}" style="display:block;width:100%;height:auto;object-fit:contain;" />
-                <div data-img-missing="${m.id}" class="hidden" style="padding:20px;text-align:center;color:#FDF8F5;font-size:12px;">
-                  <div style="font-weight:800;">الصورة مش موجودة في المسار ده</div>
-                  <div dir="ltr" style="color:#F3E3BE;word-break:break-all;">${m.image}</div>
+              ${showMedia ? `
+                <div style="position:relative;background:#4A1224;">
+                  <img src="${normalizeMediaSrc(m.image)}${bust}" alt="${m.imageAlt || m.title}" data-mem-img="${m.id}" style="display:block;width:100%;height:auto;object-fit:contain;" />
+                  <div data-img-missing="${m.id}" class="hidden" style="padding:20px;text-align:center;color:#FDF8F5;font-size:12px;">
+                    <div style="font-weight:800;">الصورة مش موجودة في المسار ده</div>
+                    <div dir="ltr" style="color:#F3E3BE;word-break:break-all;">${m.image}</div>
+                  </div>
+                  <div style="position:inset-inline:0;bottom:0;position:absolute;left:0;right:0;background:linear-gradient(to top,rgba(74,18,36,0.95),rgba(74,18,36,0.75),transparent);color:#FDF8F5;padding:34px 16px 14px;">
+                    <div style="font-size:12px;font-weight:700;color:#F3E3BE;">${m.icon} ${m.date} • ${m.badge}</div>
+                    <h3 style="font-size:18px;font-weight:800;margin:2px 0 0;">${m.title}</h3>
+                  </div>
                 </div>
-                <div style="position:inset-inline:0;bottom:0;position:absolute;left:0;right:0;background:linear-gradient(to top,rgba(74,18,36,0.95),rgba(74,18,36,0.75),transparent);color:#FDF8F5;padding:34px 16px 14px;">
-                  <div style="font-size:12px;font-weight:700;color:#F3E3BE;">${m.icon} ${m.date} • ${m.badge}</div>
-                  <h3 style="font-size:18px;font-weight:800;margin:2px 0 0;">${m.title}</h3>
+              ` : `
+                <div style="padding:16px 16px 0;">
+                  <div style="font-size:12px;font-weight:700;color:#7A1C3A;">${m.icon} ${m.date} • ${m.badge}</div>
+                  <h3 style="font-size:18px;font-weight:800;color:#4A1224;margin:2px 0 0;">${m.title}</h3>
                 </div>
-              </div>
+              `}
               <div class="stack-md" style="padding:16px;">
                 <p style="font-size:14px;color:rgba(74,18,36,0.82);margin:0;">${m.shortNote}</p>
                 ${audioBlock}
@@ -945,16 +986,35 @@
         sessionStorage.setItem(SESSION_KEY, '1');
         loginScreen.classList.add('hidden');
         appScreen.classList.remove('hidden');
+        updateMediaButtonLabel();
         renderMemories();
         setActiveView('memories');
       } else {
         stopAllMedia();
         clearLetterTimers();
         sessionStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem('sara_gift_authed_v1');
         appScreen.classList.add('hidden');
         loginScreen.classList.remove('hidden');
       }
     }
+
+    toggleMediaBtn.addEventListener('click', () => {
+      const nextState = !isMediaEnabled();
+      localStorage.setItem(MEDIA_PREF_KEY, nextState ? '1' : '0');
+      updateMediaButtonLabel();
+      stopAllMedia();
+      renderMemories(true);
+      showToast(nextState ? 'تم إظهار الصور والفيديوهات والريكوردات.' : 'تم إخفاء الميديا مؤقتاً.');
+    });
+
+    reloadMediaBtn.addEventListener('click', () => {
+      localStorage.setItem(MEDIA_PREF_KEY, '1');
+      updateMediaButtonLabel();
+      stopAllMedia();
+      renderMemories(true);
+      showToast('تمت إعادة تحميل الميديا.');
+    });
 
     goNextPageBtn.addEventListener('click', () => setActiveView('next'));
     backToMemoriesBtn.addEventListener('click', () => setActiveView('memories'));
@@ -1019,7 +1079,7 @@
     loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const userVal = normalizeAuthValue(usernameInput.value);
-      const passVal = normalizeAuthValue(passwordInput.value);
+      const passVal = normalizePassValue(passwordInput.value);
 
       setFieldFeedback(usernameInput, usernameError, '');
       setFieldFeedback(passwordInput, passwordError, '');
@@ -1043,7 +1103,11 @@
           showToast('نورتي عالمك يا مراتي ♥');
         } else {
           failedAttempts += 1;
-          const hint = failedAttempts >= 3 ? 'تلميح: الاسم يبدأ بحرف (ن).' : '';
+          const userFirstChar = AUTH_USER.charAt(0);
+          const passFirstChar = AUTH_PASS.charAt(0);
+          const hint = failedAttempts >= 3
+            ? `تلميح: اسم المستخدم يبدأ بحرف (${userFirstChar}) وكلمة المرور تبدأ بـ (${passFirstChar}).`
+            : '';
           setFieldFeedback(usernameInput, usernameError, 'تأكدي من البيانات يا مراتي.', hint);
           setFieldFeedback(passwordInput, passwordError, 'اسم المستخدم أو كلمة المرور غلط.');
         }
@@ -1055,6 +1119,7 @@
 
     logoutBtn.addEventListener('click', () => setAuthenticated(false));
 
+    sessionStorage.removeItem('sara_gift_authed_v1');
     if (sessionStorage.getItem(SESSION_KEY) === '1') {
       setAuthenticated(true);
     }
