@@ -498,7 +498,8 @@
   </main>
 
   <script>
-    const AUTH_WORKER_URL = 'https://sara-auth.zidanemostafa86.workers.dev';
+    const AUTH_USER = 'sara';
+    const AUTH_PASS = '1234';
     const SESSION_KEY = 'sara_gift_authed_v1';
     const WHATSAPP_PHONE = '201141163708';
 
@@ -941,7 +942,7 @@
 
     function setAuthenticated(authed) {
       if (authed) {
-        sessionStorage.setItem(AUTH_WORKER_URL ? SESSION_KEY : SESSION_KEY, '1');
+        sessionStorage.setItem(SESSION_KEY, '1');
         loginScreen.classList.add('hidden');
         appScreen.classList.remove('hidden');
         renderMemories();
@@ -953,16 +954,6 @@
         appScreen.classList.add('hidden');
         loginScreen.classList.remove('hidden');
       }
-    }
-
-    async function verifyLoginWithWorker(user, pass) {
-      const res = await fetch(AUTH_WORKER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user, pass })
-      });
-      const data = await res.json();
-      return Boolean(res.ok && data && data.ok);
     }
 
     goNextPageBtn.addEventListener('click', () => setActiveView('next'));
@@ -1025,7 +1016,7 @@
       togglePasswordBtn.textContent = isPass ? 'إخفاء' : 'إظهار';
     });
 
-    loginForm.addEventListener('submit', async (e) => {
+    loginForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const userVal = normalizeAuthValue(usernameInput.value);
       const passVal = normalizeAuthValue(passwordInput.value);
@@ -1041,10 +1032,10 @@
 
       loginSubmitBtn.disabled = true;
       const prevBtnText = loginSubmitBtn.textContent;
-      loginSubmitBtn.textContent = 'جاري التحقق...';
+      loginSubmitBtn.textContent = 'جاري الدخول...';
 
       try {
-        const ok = await verifyLoginWithWorker(userVal, passVal);
+        const ok = userVal === AUTH_USER && passVal === AUTH_PASS;
 
         if (ok) {
           failedAttempts = 0;
@@ -1056,8 +1047,6 @@
           setFieldFeedback(usernameInput, usernameError, 'تأكدي من البيانات يا مراتي.', hint);
           setFieldFeedback(passwordInput, passwordError, 'اسم المستخدم أو كلمة المرور غلط.');
         }
-      } catch (err) {
-        showToast('حصلت مشكلة في الاتصال، جربي تاني.');
       } finally {
         loginSubmitBtn.disabled = false;
         loginSubmitBtn.textContent = prevBtnText;
